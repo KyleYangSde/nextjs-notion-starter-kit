@@ -26,8 +26,8 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
     config.rootNotionPageId,
     config.rootNotionSpaceId
   )
-  const ttlMinutes = 10
-  const ttlSeconds = ttlMinutes * 60
+  const ttlSeconds = config.pageRevalidateSeconds
+  const ttlMinutes = ttlSeconds / 60
 
   const feed = new RSS({
     title: config.name,
@@ -90,9 +90,13 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
 
   const feedText = feed.xml({ indent: true })
 
+  // Same constraint as the sitemap: raw XML from getServerSideProps, and
+  // s-maxage is required for the Vercel edge cache.
   res.setHeader(
     'Cache-Control',
-    `public, max-age=${ttlSeconds}, stale-while-revalidate=${ttlSeconds}`
+    `public, max-age=${ttlSeconds}, s-maxage=${ttlSeconds}, stale-while-revalidate=${
+      ttlSeconds * 24
+    }`
   )
   res.setHeader('Content-Type', 'text/xml; charset=utf-8')
   res.write(feedText)

@@ -17,6 +17,10 @@ module.exports = withBundleAnalyzer({
     ],
     formats: ['image/avif', 'image/webp'],
     dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;"
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Next.js defaults this to 60 seconds, so each optimized variant was
+    // fetched from Notion and written back through the image optimizer
+    // on a short loop. A day is enough for blog images.
+    minimumCacheTTL: 60 * 60 * 24
   }
 })
