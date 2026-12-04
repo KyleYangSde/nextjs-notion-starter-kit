@@ -104,6 +104,11 @@ export const navigationLinks: Array<NavigationLink | null> = getSiteConfig(
 // Optional site search
 export const isSearchEnabled: boolean = getSiteConfig('isSearchEnabled', true)
 
+// Public Notion pages are incremental static regeneration.
+// The starter kit used 10 seconds, so a warm URL re-sent its full HTML
+// (including the Notion record map) from origin on almost every visit.
+export const pageRevalidateSeconds = 60 * 60
+
 // ----------------------------------------------------------------------------
 
 // Optional redis instance for persisting preview images

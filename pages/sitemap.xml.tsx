@@ -1,6 +1,6 @@
 import type { GetServerSideProps } from 'next'
 import type { SiteMap } from 'lib/types'
-import { host } from 'lib/config'
+import { host, pageRevalidateSeconds } from 'lib/config'
 import { getSiteMap } from 'lib/get-site-map'
 
 export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
@@ -16,10 +16,15 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
 
   const siteMap = await getSiteMap()
 
-  // cache for up to 10 minutes
+  // This stays getServerSideProps so the body remains raw XML. getStaticProps
+  // would wrap it in an HTML document. Vercel only edge-caches a function
+  // response when s-maxage is set; max-age alone is browser cache, so every
+  // CDN request was still an origin transfer.
   res.setHeader(
     'Cache-Control',
-    'public, max-age=600, stale-while-revalidate=600'
+    `public, max-age=${pageRevalidateSeconds}, s-maxage=${pageRevalidateSeconds}, stale-while-revalidate=${
+      pageRevalidateSeconds * 24
+    }`
   )
   res.setHeader('Content-Type', 'text/xml')
   res.write(createSitemap(siteMap))
