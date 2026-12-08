@@ -22,39 +22,12 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = async (context)
 }
 
 export async function getStaticPaths() {
-  // Dev skips Notion so `next dev` stays fast. Production prebuilds the
-  // known slugs so the first crawl after deploy is served as static ISR
-  // instead of a blocking origin render per URL. Unknown paths still
-  // generate on demand.
-  if (process.env.NODE_ENV === 'development') {
-    return {
-      paths: [],
-      fallback: 'blocking'
-    }
-  }
-
-  try {
-    const { getSiteMap } = await import('lib/get-site-map')
-    const siteMap = await getSiteMap()
-    const paths = Object.keys(siteMap.canonicalPageMap || {})
-      .filter((pageId) => pageId && !pageId.includes('/'))
-      .slice(0, 100)
-      .map((pageId) => ({
-        params: {
-          pageId
-        }
-      }))
-
-    return {
-      paths,
-      fallback: 'blocking'
-    }
-  } catch (error) {
-    console.warn('Failed to generate static paths', error)
-    return {
-      paths: [],
-      fallback: 'blocking'
-    }
+  // Do not prebuild site-map slugs. Each path fetches Notion during
+  // `next build`, and a burst of those requests returns 429 and fails
+  // the export. Pages still render on first request, then ISR.
+  return {
+    paths: [],
+    fallback: 'blocking'
   }
 }
 
